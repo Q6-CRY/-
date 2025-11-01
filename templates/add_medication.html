@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>添加用药计划</h3>
+<form method="post">
+  <div class="mb-3">
+    <label class="form-label">家庭成员</label>
+    <select name="user_id" class="form-select">
+      {% for u in users %}
+        <option value="{{ u.id }}">{{ u.name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="mb-3">
+    <label class="form-label">药品名称</label>
+    <input class="form-control" name="name" required>
+  </div>
+  <div class="mb-3">
+    <label class="form-label">剂量说明</label>
+    <input class="form-control" name="dose">
+  </div>
+  <div class="mb-3">
+    <label class="form-label">服药时间（逗号分隔，24h 例如 08:00,20:00）</label>
+    <input class="form-control" name="times" placeholder="08:00,20:00" required>
+  </div>
+  <div class="mb-3 d-flex gap-2">
+    <div>
+      <label class="form-label">开始日期</label>
+      <input class="form-control" type="date" name="start_date" required>
+    </div>
+    <div>
+      <label class="form-label">结束日期</label>
+      <input class="form-control" type="date" name="end_date" required>
+    </div>
+  </div>
+  <button class="btn btn-primary">保存</button>
+</form>
+{% endblock %}

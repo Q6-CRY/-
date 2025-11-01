@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>家庭用药提醒与健康记录系统</h3>
+
+<div class="row">
+  <div class="col-md-6">
+    <h5>即将到的提醒</h5>
+    <ul class="list-group">
+      {% for r in upcoming %}
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+          {{ r.remind_time.strftime("%Y-%m-%d %H:%M") }} — {{ r.medication.name }} ({{ r.medication.user.name }})
+          {% if r.confirmed %}
+            <span class="badge bg-success">已确认</span>
+          {% else %}
+            <button class="btn btn-sm btn-primary" onclick="confirmReminder({{ r.id }}, this)">我已服药</button>
+          {% endif %}
+        </li>
+      {% else %}
+        <li class="list-group-item">暂无提醒</li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  <div class="col-md-6">
+    <h5>健康趋势（示例）</h5>
+    <div id="chart" style="height:300px;"></div>
+  </div>
+</div>
+
+<script>
+const sample = {{ sample_records|tojson }};
+const chartDom = document.getElementById('chart');
+const myChart = echarts.init(chartDom);
+const times = sample.map(s => s.time);
+const temps = sample.filter(s=>s.kind=='temperature').map(s=>parseFloat(s.value));
+const tempTimes = sample.filter(s=>s.kind=='temperature').map(s=>s.time);
+const option = {
+  xAxis: { type: 'category', data: tempTimes },
+  yAxis: { type: 'value' },
+  series: [{ data: temps, type: 'line', smooth: true }]
+};
+myChart.setOption(option);
+
+function confirmReminder(id, btn) {
+  fetch('/reminder/confirm/' + id, {method:'POST'})
+    .then(r=>r.json()).then(j=>{
+      if(j.status=='ok'){
+        btn.disabled = true; btn.innerText = '已确认';
+      }
+    })
+}
+</script>
+{% endblock %}
